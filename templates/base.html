@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Electricity Allocator{% endblock %}</title>
+
+    <!-- Bootstrap 5.3.2 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    
+    <!-- Font Awesome 6.5.0 CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Custom Application CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+        <div class="container-fluid px-lg-4">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+                <i class="fa-solid fa-bolt text-warning me-2 fs-4"></i>
+                <span>Smart Electricity Allocator</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/' %}active fw-semibold{% endif %}" href="/">
+                            <i class="fa-solid fa-house me-1"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/dashboard' %}active fw-semibold{% endif %}" href="/dashboard">
+                            <i class="fa-solid fa-chart-pie me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.path == '/about' %}active fw-semibold{% endif %}" href="/about">
+                            <i class="fa-solid fa-circle-info me-1"></i> About
+                        </a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <a href="/download-sample" class="btn btn-outline-light btn-sm px-3 rounded-pill d-flex align-items-center shadow-none">
+                        <i class="fa-solid fa-file-arrow-down me-2 text-info"></i>
+                        <span>Download Sample</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages Container -->
+    <div class="container-fluid px-lg-4 mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    {% set alert_type = 'info' %}
+                    {% if category in ['success', 'danger', 'warning', 'info', 'primary', 'secondary'] %}
+                        {% set alert_type = category %}
+                    {% elif category == 'error' %}
+                        {% set alert_type = 'danger' %}
+                    {% endif %}
+                    <div class="alert alert-{{ alert_type }} alert-dismissible fade show shadow-sm" role="alert">
+                        <div class="d-flex align-items-center">
+                            {% if alert_type == 'success' %}
+                                <i class="fa-solid fa-circle-check me-2 fs-5"></i>
+                            {% elif alert_type == 'danger' %}
+                                <i class="fa-solid fa-triangle-exclamation me-2 fs-5"></i>
+                            {% elif alert_type == 'warning' %}
+                                <i class="fa-solid fa-circle-exclamation me-2 fs-5"></i>
+                            {% else %}
+                                <i class="fa-solid fa-circle-info me-2 fs-5"></i>
+                            {% endif %}
+                            <div>{{ message }}</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="container-fluid py-4 px-lg-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer mt-auto py-3 text-center border-top">
+        <div class="container">
+            <p class="mb-0 text-muted small">
+                <i class="fa-solid fa-bolt-lightning text-primary me-1"></i>
+                Smart Electricity Allocation Algorithm | B.Tech AI&amp;DS Project | 2026
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3.2 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Plotly.js 2.27.0 -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <!-- Inline Script Block (Pre-main) -->
+    {% block inline_scripts %}{% endblock %}
+
+    <!-- Custom Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    
+    <!-- Page Specific Post-Scripts -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>

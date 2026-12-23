@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}About | Smart Electricity Allocator{% endblock %}
+
+{% block content %}
+<div class="container my-4" style="max-width: 1000px;">
+
+    <!-- Page Header -->
+    <div class="text-center mb-5">
+        <div class="d-inline-flex p-3 rounded-circle bg-primary bg-opacity-10 text-primary mb-3">
+            <i class="fa-solid fa-graduation-cap fs-2"></i>
+        </div>
+        <h1 class="display-6 fw-bold text-dark mb-2">Smart Electricity Allocation Algorithm</h1>
+        <p class="lead text-muted mx-auto" style="max-width: 700px;">
+            A multi-tiered, priority-weighted optimization framework for equitable urban power distribution during energy deficits.
+        </p>
+    </div>
+
+    <!-- Project Overview -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-compass text-primary fs-4 me-3"></i>
+                <h3 class="h4 fw-bold mb-0">Project Overview</h3>
+            </div>
+            <p class="lead fs-6 text-secondary mb-3">
+                This project implements an intelligent, multi-tier decision-support system designed to distribute limited electrical power across municipal grid sectors both fairly and efficiently. 
+            </p>
+            <p class="text-secondary mb-0">
+                During supply shortages caused by peak-hour surges, transmission contingencies, or renewable intermittency, grid operators face complex trade-offs. The Smart Electricity Allocation platform provides algorithmic decision-support to model, simulate, and compare traditional allocation methods with our novel <strong>Three-Tier Priority-Fair Allocation (TPFA)</strong> algorithm.
+            </p>
+        </div>
+    </div>
+
+    <!-- Problem Statement -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-warning fs-4 me-3"></i>
+                <h3 class="h4 fw-bold mb-0">Problem Statement</h3>
+            </div>
+            <p class="text-secondary">
+                Modern smart cities face escalating power grid stress driven by rapid urbanization, extreme weather variations, and high-demand commercial infrastructure. In deficit situations where total available generation is strictly less than aggregate demand (\(S < \sum D_i\)), conventional grid management frequently resorts to coarse rotational load-shedding (rolling blackouts) or naive flat-rate curtailments.
+            </p>
+            <p class="text-secondary">
+                Such blunt strategies fail to distinguish between non-urgent consumer consumption and life-critical civic infrastructure—such as intensive care hospital units, continuous water treatment facilities, and emergency dispatch centers. Unweighted curtailment leads to severe humanitarian consequences, economic disruption, and public dissatisfaction.
+            </p>
+            <p class="text-secondary mb-0">
+                The core engineering challenge is to formulate an automated, transparent, and mathematically rigorous resource allocation mechanism that guarantees minimum survival thresholds (lifeline power), prioritizes essential community services, prevents localized power starvation, and achieves optimal fairness according to established utility metrics.
+            </p>
+        </div>
+    </div>
+
+    <!-- Algorithms Compared -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center mb-4">
+                <i class="fa-solid fa-code-compare text-info fs-4 me-3"></i>
+                <h3 class="h4 fw-bold mb-0">Algorithms Compared</h3>
+            </div>
+            
+            <div class="accordion" id="algorithmsAccordion">
+                <!-- Algorithm 1: Equal Allocation -->
+                <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-none">
+                    <h2 class="accordion-header" id="headingEqual">
+                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEqual" aria-expanded="false" aria-controls="collapseEqual">
+                            <i class="fa-solid fa-equals me-2 text-info"></i> 1. Equal Allocation
+                        </button>
+                    </h2>
+                    <div id="collapseEqual" class="accordion-collapse collapse" aria-labelledby="headingEqual" data-bs-parent="#algorithmsAccordion">
+                        <div class="accordion-body bg-light">
+                            <p class="text-secondary mb-2">
+                                <strong>Concept:</strong> Divides available supply \(S\) equally among all \(n\) distinct urban zones regardless of geographic footprint, population, or actual current demand:
+                            </p>
+                            <div class="p-3 bg-white rounded border mb-2 text-center">
+                                \[x_i = \min\left(D_i, \frac{S}{n}\right)\]
+                            </div>
+                            <p class="small text-muted mb-0">
+                                <em>Limitation:</em> Highly inefficient and unrealistic. Small low-demand areas receive surplus power they do not need, while massive high-demand zones face catastrophic power collapses.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algorithm 2: Demand-Proportional -->
+                <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-none">
+                    <h2 class="accordion-header" id="headingDemand">
+                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDemand" aria-expanded="false" aria-controls="collapseDemand">
+                            <i class="fa-solid fa-chart-column me-2 text-warning"></i> 2. Demand-Proportional Allocation
+                        </button>
+                    </h2>
+                    <div id="collapseDemand" class="accordion-collapse collapse" aria-labelledby="headingDemand" data-bs-parent="#algorithmsAccordion">
+                        <div class="accordion-body bg-light">
+                            <p class="text-secondary mb-2">
+                                <strong>Concept:</strong> Allocates power strictly in proportion to current reported electrical demand:
+                            </p>
+                            <div class="p-3 bg-white rounded border mb-2 text-center">
+                                \[x_i = S \times \frac{D_i}{\sum_{k=1}^n D_k}\]
+                            </div>
+                            <p class="small text-muted mb-0">
+                                <em>Limitation:</em> While proportional to load, this strategy is agnostic to service criticality. A luxury commercial district demanding 500 MW receives five times more power than a hospital district demanding 100 MW, even during acute crises.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algorithm 3: Historical-Proportional -->
+                <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-none">
+                    <h2 class="accordion-header" id="headingHistorical">
+                        <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#collapseHistorical" aria-expanded="false" aria-controls="collapseHistorical">
+                            <i class="fa-solid fa-clock-rotate-left me-2 text-primary"></i> 3. Historical-Proportional Allocation
+                        </button>
+                    </h2>
+                    <div id="collapseHistorical" class="accordion-collapse collapse" aria-labelledby="headingHistorical" data-bs-parent="#algorithmsAccordion">
+                        <div class="accordion-body bg-light">
+                            <p class="text-secondary mb-2">
+                                <strong>Concept:</strong> Bases allocation weights on verified baseline historical consumption (\(H_i\)):
+                            </p>
+                            <div class="p-3 bg-white rounded border mb-2 text-center">
+                                \[x_i = S \times \frac{H_i}{\sum_{k=1}^n H_k}\]
+                            </div>
+                            <p class="small text-muted mb-0">
+                                <em>Limitation:</em> Provides historical predictability but lacks agility. It cannot adapt to real-time emergency surges, population migration, or local contingency events.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Algorithm 4: TPFA (Proposed) -->
+                <div class="accordion-item border rounded-3 mb-0 overflow-hidden shadow-none border-primary">
+                    <h2 class="accordion-header" id="headingTPFA">
+                        <button class="accordion-button fw-bold text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTPFA" aria-expanded="true" aria-controls="collapseTPFA">
+                            <i class="fa-solid fa-star me-2 text-warning"></i> 4. Three-Tier Priority-Fair Allocation (TPFA - Proposed)
+                        </button>
+                    </h2>
+                    <div id="collapseTPFA" class="accordion-collapse collapse show" aria-labelledby="headingTPFA" data-bs-parent="#algorithmsAccordion">
+                        <div class="accordion-body bg-light">
+                            <p class="text-secondary">
+                                Our proposed <strong>TPFA algorithm</strong> decomposes urban electricity distribution into three sequential, constraint-preserving tiers:
+                            </p>
+
+                            <h6 class="fw-bold text-dark mt-3"><i class="fa-solid fa-shield-halved text-success me-1"></i> Tier 1: Lifeline Allocation</h6>
+                            <p class="text-secondary small mb-2">
+                                Guarantees the non-negotiable minimum baseline requirement (\(M_i\)) necessary for fundamental survival, water pumping, emergency systems, and medical ventilators:
+                            </p>
+                            <div class="p-2 bg-white rounded border mb-3 text-center">
+                                \[x_i^{(1)} = M_i\]
+                            </div>
+
+                            <h6 class="fw-bold text-dark"><i class="fa-solid fa-scale-balanced text-primary me-1"></i> Tier 2: Priority-Weighted Fair-Share</h6>
+                            <p class="text-secondary small mb-2">
+                                The remaining supply \(S_{\text{rem}} = S - \sum M_i\) is partitioned according to a multi-criteria priority weight \(w_i\) applied to remaining demand \(D_i^{\text{rem}} = D_i - M_i\):
+                            </p>
+                            <div class="p-2 bg-white rounded border mb-2 text-center">
+                                \[w_i = \alpha \cdot \text{CriticalScore}_i + \beta \cdot \text{AreaTypeWeight}_i + \gamma \cdot \text{PopDensity}_i\]
+                            </div>
+                            <div class="p-2 bg-white rounded border mb-3 text-center">
+                                \[x_i^{(2)} = S_{\text{rem}} \times \frac{w_i \cdot D_i^{\text{rem}}}{\sum_k w_k \cdot D_k^{\text{rem}}}\]
+                            </div>
+
+                            <h6 class="fw-bold text-dark"><i class="fa-solid fa-arrows-rotate text-info me-1"></i> Tier 3: Cap &amp; Surplus Redistribution</h6>
+                            <p class="text-secondary small mb-3">
+                                Total allocation is capped strictly at total demand: \(x_i \le D_i\). Any residual surplus resulting from oversatisfaction is collected and iteratively redistributed to remaining deficit areas.
+                            </p>
+
+                            <div class="p-3 bg-white rounded-3 border mb-3">
+                                <h6 class="fw-bold text-danger mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> Emergency Mode Adaptation</h6>
+                                <p class="small text-muted mb-0">
+                                    In acute catastrophic crises where total supply falls below total lifeline demand (\(S < \sum M_i\)), TPFA transitions into Emergency Mode: lifeline thresholds are scaled proportionally by normalized critical weights \(w_i\), ensuring that intensive care and vital infrastructure remain powered.
+                                </p>
+                            </div>
+
+                            <h6 class="fw-bold text-dark"><i class="fa-solid fa-chart-line text-warning me-1"></i> Jain's Fairness Index</h6>
+                            <p class="text-secondary small mb-2">
+                                Quantitative fairness across satisfaction fractions \(F_i = x_i / D_i\) is evaluated using Jain's Index:
+                            </p>
+                            <div class="p-2 bg-white rounded border text-center">
+                                \[J = \frac{\left(\sum_{i=1}^n F_i\right)^2}{n \cdot \sum_{i=1}^n F_i^2}\]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Evaluation Metrics Reference -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4 p-md-5">
+            <div class="d-flex align-items-center mb-3">
+                <i class="fa-solid fa-square-poll-vertical text-success fs-4 me-3"></i>
+                <h3 class="h4 fw-bold mb-0">Evaluation Metrics</h3>
+            </div>
+            <p class="text-secondary mb-4">
+                To evaluate allocation strategies comprehensively, the system computes the following multidimensional engineering metrics:
+            </p>
+
+            <div class="table-responsive">
+                <table class="table table-bordered align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 30%;">Metric</th>
+                            <th style="width: 20%;">Direction</th>
+                            <th style="width: 50%;">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="fw-semibold">Jain's Fairness Index</td>
+                            <td><span class="badge bg-success">Higher is better (max 1.0)</span></td>
+                            <td>Measures how equitably satisfaction ratios are balanced across all zones without starvation.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Critical Satisfaction Rate</td>
+                            <td><span class="badge bg-success">Higher is better (%)</span></td>
+                            <td>Percentage of power demand met for critical facilities (hospitals, water pumping, emergency centers).</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Total Unmet Demand (MW)</td>
+                            <td><span class="badge bg-danger">Lower is better</span></td>
+                            <td>Total volume of unfulfilled electrical power across all zones in the city.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Max Shortage Ratio</td>
+                            <td><span class="badge bg-danger">Lower is better</span></td>
+                            <td>The maximum percentage deficit suffered by any individual area; lower indicates no single zone suffers a complete blackout.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Supply Utilization Rate</td>
+                            <td><span class="badge bg-success">Higher is better (%)</span></td>
+                            <td>Ratio of allocated power to total available supply, verifying no energy was wasted or left unutilized.</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold">Execution Time (ms)</td>
+                            <td><span class="badge bg-primary">Lower is better</span></td>
+                            <td>Algorithmic computation latency, confirming viability for real-time SCADA deployment.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Disclaimer -->
+    <div class="alert alert-warning border-0 shadow-sm rounded-4 p-4 mb-4" role="alert">
+        <div class="d-flex">
+            <div class="me-3 fs-3 text-warning">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h5 class="alert-heading fw-bold mb-1">Academic Simulation Disclaimer</h5>
+                <p class="mb-0 small text-dark">
+                    This is a simulation and decision-support prototype developed for academic and research evaluation purposes. It does not directly interface with or control physical transmission switches, SCADA systems, or actual electricity grid hardware.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Credits -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4 text-center bg-light">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-1 text-dark">B.Tech Artificial Intelligence &amp; Data Science Project</h5>
+            <p class="text-muted small mb-0">Academic Year 2025–2026 | Smart Energy &amp; Autonomous Grid Systems</p>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- MathJax 3 CDN for LaTeX Math Rendering -->
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+{% endblock %}

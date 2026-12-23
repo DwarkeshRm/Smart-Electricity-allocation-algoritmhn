@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Smart Electricity Allocator{% endblock %}
+
+{% block content %}
+<div class="container my-3">
+    <!-- Hero Section -->
+    <div class="hero-section text-center p-4 p-md-5 rounded-4 shadow-sm mb-5">
+        <div class="d-inline-flex p-3 rounded-circle bg-white bg-opacity-25 mb-3">
+            <i class="fa-solid fa-bolt-lightning text-white fs-1"></i>
+        </div>
+        <h1 class="display-5 fw-bold text-white mb-2">Smart Electricity Allocation Algorithm</h1>
+        <p class="lead text-white-50 mx-auto mb-4" style="max-width: 800px;">
+            Upload your city electricity dataset or generate synthetic data to compare allocation strategies
+        </p>
+        
+        <!-- Algorithm Cards Pill Overview -->
+        <div class="row g-3 justify-content-center text-start mt-2">
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="bg-white bg-opacity-10 p-3 rounded-3 text-white h-100 backdrop-blur">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-equals me-1 text-info"></i> Equal Allocation</div>
+                    <div class="small text-white-50">Divides available energy evenly among areas regardless of load or size.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="bg-white bg-opacity-10 p-3 rounded-3 text-white h-100 backdrop-blur">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-chart-column me-1 text-warning"></i> Demand-Proportional</div>
+                    <div class="small text-white-50">Allocates strictly proportional to current demand, ignoring essential services.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="bg-white bg-opacity-10 p-3 rounded-3 text-white h-100 backdrop-blur">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-clock-rotate-left me-1 text-primary-light"></i> Historical-Proportional</div>
+                    <div class="small text-white-50">Allocates according to baseline historical trends, slow to adjust to sudden spikes.</div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="bg-white bg-opacity-10 p-3 rounded-3 text-white h-100 backdrop-blur border border-warning border-opacity-50">
+                    <div class="fw-bold mb-1 text-warning"><i class="fa-solid fa-star me-1"></i> TPFA (Proposed)</div>
+                    <div class="small text-white-50">Three-Tier Priority-Fair Allocation: Lifeline guarantee, weighted fair-share &amp; redistribution.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Two-Column Action Section -->
+    <div class="row g-4 mb-5">
+        <!-- LEFT CARD: Upload Dataset -->
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5 d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-3 bg-primary bg-opacity-10 p-3 text-primary me-3">
+                            <i class="fa-solid fa-upload fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h4 card-title fw-bold mb-0">Upload Dataset</h3>
+                            <p class="text-muted small mb-0">Provide real-world grid data via CSV file</p>
+                        </div>
+                    </div>
+
+                    <form action="/upload" method="POST" enctype="multipart/form-data" id="upload-form" class="flex-grow-1 d-flex flex-column">
+                        <div class="mb-3">
+                            <label for="dataset" class="form-label fw-semibold">Dataset CSV File <span class="text-danger">*</span></label>
+                            <input class="form-control form-control-lg" type="file" id="dataset" name="dataset" accept=".csv" required>
+                            <div class="form-text">Upload a formatted CSV with city power demand metrics.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="total_supply_upload" class="form-label fw-semibold">Total Supply (MW) <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-bolt text-warning"></i></span>
+                                <input type="number" step="0.01" min="1" class="form-control" id="total_supply_upload" name="total_supply" required placeholder="e.g., 5000">
+                                <span class="input-group-text">MW</span>
+                            </div>
+                            <div class="form-text">Total available electrical power for distribution.</div>
+                        </div>
+
+                        <!-- Collapsible Section: Algorithm Parameters -->
+                        <div class="mb-4">
+                            <button class="btn btn-sm btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center py-2" type="button" data-bs-toggle="collapse" data-bs-target="#uploadParamsCollapse" aria-expanded="false" aria-controls="uploadParamsCollapse">
+                                <span><i class="fa-solid fa-sliders me-2 text-primary"></i> Algorithm Parameters (TPFA Weights)</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="collapse mt-3" id="uploadParamsCollapse">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="alpha" class="form-label small fw-semibold">α (Critical Service Weight)</label>
+                                            <span class="small text-muted" id="alpha-val">0.5</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="alpha" name="alpha" value="0.5" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="beta" class="form-label small fw-semibold">β (Area Type Weight)</label>
+                                            <span class="small text-muted" id="beta-val">0.3</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="beta" name="beta" value="0.3" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="gamma" class="form-label small fw-semibold">γ (Population Weight)</label>
+                                            <span class="small text-muted" id="gamma-val">0.2</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="gamma" name="gamma" value="0.2" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="small text-muted mb-2">α + β + γ should equal 1.0</div>
+                                    <div id="weight-feedback" class="small fw-semibold"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm fw-semibold">
+                                <i class="fa-solid fa-cloud-arrow-up me-2"></i> Upload &amp; Run Analysis
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT CARD: Generate Synthetic Data -->
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm border-0 rounded-4">
+                <div class="card-body p-4 p-md-5 d-flex flex-column">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="rounded-3 bg-success bg-opacity-10 p-3 text-success me-3">
+                            <i class="fa-solid fa-database fs-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="h4 card-title fw-bold mb-0">Generate Synthetic Data</h3>
+                            <p class="text-muted small mb-0">Simulate dynamic city zones and deficit scenarios</p>
+                        </div>
+                    </div>
+
+                    <form action="/generate" method="POST" id="generate-form" class="flex-grow-1 d-flex flex-column">
+                        <div class="mb-3">
+                            <label for="n_areas" class="form-label fw-semibold">Number of Areas</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-city text-success"></i></span>
+                                <input type="number" class="form-control" id="n_areas" name="n_areas" value="15" min="3" max="50" required>
+                                <span class="input-group-text">Zones</span>
+                            </div>
+                            <div class="form-text">Specify total zones to simulate (range: 3 to 50).</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="total_supply_gen" class="form-label fw-semibold">Total Supply (MW)</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fa-solid fa-bolt text-warning"></i></span>
+                                <input type="number" step="0.01" min="0" class="form-control" id="total_supply_gen" name="total_supply" placeholder="Leave empty for auto (~70% of demand)">
+                                <span class="input-group-text">MW</span>
+                            </div>
+                            <div class="form-text">Leave empty for automatic deficit creation (~70% of city demand).</div>
+                        </div>
+
+                        <!-- Collapsible Section: Algorithm Parameters (Synthetic) -->
+                        <div class="mb-4">
+                            <button class="btn btn-sm btn-outline-secondary w-100 text-start d-flex justify-content-between align-items-center py-2" type="button" data-bs-toggle="collapse" data-bs-target="#generateParamsCollapse" aria-expanded="false" aria-controls="generateParamsCollapse">
+                                <span><i class="fa-solid fa-sliders me-2 text-success"></i> Algorithm Parameters (TPFA Weights)</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="collapse mt-3" id="generateParamsCollapse">
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="alpha2" class="form-label small fw-semibold">α (Critical Service Weight)</label>
+                                            <span class="small text-muted" id="alpha2-val">0.5</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="alpha2" name="alpha" value="0.5" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="beta2" class="form-label small fw-semibold">β (Area Type Weight)</label>
+                                            <span class="small text-muted" id="beta2-val">0.3</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="beta2" name="beta" value="0.3" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between">
+                                            <label for="gamma2" class="form-label small fw-semibold">γ (Population Weight)</label>
+                                            <span class="small text-muted" id="gamma2-val">0.2</span>
+                                        </div>
+                                        <input type="number" class="form-control form-control-sm" id="gamma2" name="gamma" value="0.2" step="0.01" min="0" max="1">
+                                    </div>
+                                    <div class="small text-muted mb-2">α + β + γ should equal 1.0</div>
+                                    <div id="weight-feedback-2" class="small fw-semibold"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-auto">
+                            <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm fw-semibold">
+                                <i class="fa-solid fa-wand-magic-sparkles me-2"></i> Generate &amp; Analyze
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dataset Format Reference Section -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-dark text-white p-3 px-md-4 rounded-top-4 d-flex align-items-center">
+            <i class="fa-solid fa-table me-2 text-info"></i>
+            <h5 class="mb-0 fw-bold">Dataset Format Reference</h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col" style="width: 20%;">Column</th>
+                            <th scope="col" style="width: 15%;">Required</th>
+                            <th scope="col" style="width: 45%;">Description</th>
+                            <th scope="col" style="width: 20%;">Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>area_name</code></td>
+                            <td><span class="badge bg-danger">Yes</span></td>
+                            <td>Name of the city zone or metropolitan district</td>
+                            <td><em>Koramangala</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>area_type</code></td>
+                            <td><span class="badge bg-danger">Yes</span></td>
+                            <td>Zone classification: <code>residential</code>, <code>industrial</code>, or <code>commercial</code></td>
+                            <td><em>residential</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>current_demand</code></td>
+                            <td><span class="badge bg-danger">Yes</span></td>
+                            <td>Current active electrical demand in MegaWatts (MW)</td>
+                            <td><em>250.5</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>min_required</code></td>
+                            <td><span class="badge bg-danger">Yes</span></td>
+                            <td>Minimum lifeline power in MW to maintain critical operations</td>
+                            <td><em>75.0</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>historical_consumption</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>Past typical consumption rate in MW</td>
+                            <td><em>230.0</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>critical_facilities</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>Count of essential hospitals, water stations, emergency centers</td>
+                            <td><em>3</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>population</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>Zone population estimate</td>
+                            <td><em>150000</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>peak_demand</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>Peak recorded electrical demand in MW</td>
+                            <td><em>300.0</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>latitude</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>GPS latitude coordinate for interactive map plotting</td>
+                            <td><em>17.38</em></td>
+                        </tr>
+                        <tr>
+                            <td><code>longitude</code></td>
+                            <td><span class="badge bg-secondary">Optional</span></td>
+                            <td>GPS longitude coordinate for interactive map plotting</td>
+                            <td><em>78.48</em></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

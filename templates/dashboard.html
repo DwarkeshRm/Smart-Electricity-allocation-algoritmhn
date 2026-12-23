@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Smart Electricity Allocator{% endblock %}
+
+{% block inline_scripts %}
+<script>
+    const chartData = {{ chart_data|tojson }};
+    const algorithmNames = {{ algorithm_names|tojson }};
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-4">
+
+    <!-- Page Title & Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h2 class="h3 fw-bold text-dark mb-1">
+                <i class="fa-solid fa-chart-pie text-primary me-2"></i>Allocation Analysis Dashboard
+            </h2>
+            <p class="text-muted small mb-0">
+                Evaluation &amp; comparison across allocation models under available energy constraints.
+            </p>
+        </div>
+        <div class="mt-2 mt-md-0 d-flex gap-2">
+            <a href="/download-report" class="btn btn-sm btn-outline-primary shadow-sm">
+                <i class="fa-solid fa-download me-1"></i> Download Report
+            </a>
+            <button onclick="window.print()" class="btn btn-sm btn-outline-secondary shadow-sm">
+                <i class="fa-solid fa-print me-1"></i> Print
+            </button>
+            <a href="/" class="btn btn-sm btn-outline-success shadow-sm">
+                <i class="fa-solid fa-redo me-1"></i> New Analysis
+            </a>
+        </div>
+    </div>
+
+    <!-- SECTION 1: Summary Cards -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Total Supply -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card summary-card border-0 shadow-sm h-100 border-start border-primary border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Supply</div>
+                        <div class="stat-value text-primary">
+                            {{ "%.2f"|format(summary.total_supply) if summary.total_supply is number else summary.total_supply }}
+                            <span class="fs-6 fw-normal text-muted">MW</span>
+                        </div>
+                        <div class="small text-muted mt-1">Available grid capacity</div>
+                    </div>
+                    <div class="stat-icon text-primary bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Total Demand -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card summary-card border-0 shadow-sm h-100 border-start border-info border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Total Demand</div>
+                        <div class="stat-value text-dark">
+                            {{ "%.2f"|format(summary.total_demand) if summary.total_demand is number else summary.total_demand }}
+                            <span class="fs-6 fw-normal text-muted">MW</span>
+                        </div>
+                        <div class="small text-muted mt-1">Sum of zone requests</div>
+                    </div>
+                    <div class="stat-icon text-info bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Deficit -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card summary-card border-0 shadow-sm h-100 border-start {% if summary.deficit is defined and summary.deficit > 0 %}border-danger{% else %}border-success{% endif %} border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Deficit</div>
+                        <div class="stat-value {% if summary.deficit is defined and summary.deficit > 0 %}text-danger{% else %}text-success{% endif %}">
+                            {{ "%.2f"|format(summary.deficit) if summary.deficit is number else summary.deficit }}
+                            <span class="fs-6 fw-normal">MW</span>
+                        </div>
+                        <div class="small fw-semibold mt-1 {% if summary.deficit is defined and summary.deficit > 0 %}text-danger{% else %}text-success{% endif %}">
+                            ({{ "%.1f"|format(summary.deficit_pct) if summary.deficit_pct is number else summary.deficit_pct }}%
+                            {% if summary.supply_status %} - {{ summary.supply_status }}{% endif %})
+                        </div>
+                    </div>
+                    <div class="stat-icon {% if summary.deficit is defined and summary.deficit > 0 %}text-danger bg-danger{% else %}text-success bg-success{% endif %} bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Areas -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card summary-card border-0 shadow-sm h-100 border-start border-secondary border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Areas</div>
+                        <div class="stat-value text-dark">{{ summary.n_areas }}</div>
+                        <div class="small text-muted mt-1">Monitored urban zones</div>
+                    </div>
+                    <div class="stat-icon text-secondary bg-secondary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-map-marker-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Parameters -->
+        <div class="col-12 col-sm-6 col-xl">
+            <div class="card summary-card border-0 shadow-sm h-100 border-start border-warning border-4">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stat-label">Parameters</div>
+                        <div class="h5 fw-bold mb-1 text-dark mt-2">
+                            <span class="badge bg-light text-dark border me-1">α = {{ params.alpha }}</span>
+                            <span class="badge bg-light text-dark border me-1">β = {{ params.beta }}</span>
+                            <span class="badge bg-light text-dark border">γ = {{ params.gamma }}</span>
+                        </div>
+                        <div class="small text-muted">TPFA priority weights</div>
+                    </div>
+                    <div class="stat-icon text-warning bg-warning bg-opacity-10 p-3 rounded-circle">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: Performance Metrics Comparison Table -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-dark text-white p-3 px-md-4 rounded-top-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-scale-balanced me-2 text-warning fs-5"></i>
+                <h5 class="mb-0 fw-bold">Algorithm Performance Comparison</h5>
+            </div>
+            <span class="badge bg-light text-dark rounded-pill px-3 py-1 small">
+                <i class="fa-solid fa-circle-check text-success me-1"></i> Best in green
+            </span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center" id="metrics-comparison-table">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col" class="text-start ps-4 py-3">Metric</th>
+                            {% for algo in algorithm_names %}
+                            <th scope="col" class="py-3 {% if 'TPFA' in algo %}text-warning fw-bold{% endif %}">
+                                {% if 'TPFA' in algo %}<i class="fa-solid fa-star me-1 text-warning"></i>{% endif %}
+                                {{ algo }}
+                            </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if metrics_table and (metrics_table[0].get('index') in algorithm_names or metrics_table[0].get('algorithm') in algorithm_names) %}
+                            {% for metric in metrics_columns %}
+                            <tr>
+                                <td class="text-start ps-4 fw-semibold text-secondary">{{ metric }}</td>
+                                {% for algo in algorithm_names %}
+                                    {% set cell_val = namespace(val='-') %}
+                                    {% for row in metrics_table %}
+                                        {% if row.get('index') == algo or row.get('algorithm') == algo %}
+                                            {% set cell_val.val = row.get(metric, '-') %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    <td>
+                                        {% if cell_val.val is number %}
+                                            {% if cell_val.val < 0.001 and cell_val.val > 0 %}
+                                                {{ "%.4f"|format(cell_val.val) }}
+                                            {% elif cell_val.val % 1 == 0 and cell_val.val >= 100 %}
+                                                {{ cell_val.val|int }}
+                                            {% else %}
+                                                {{ "%.2f"|format(cell_val.val) }}
+                                            {% endif %}
+                                        {% else %}
+                                            {{ cell_val.val }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            {% for row in metrics_table %}
+                            <tr>
+                                <td class="text-start ps-4 fw-semibold text-secondary">{{ row.get('index', row.get('metric', '')) }}</td>
+                                {% for algo in algorithm_names %}
+                                    {% set val = row.get(algo, '-') %}
+                                    <td>
+                                        {% if val is number %}
+                                            {% if val < 0.001 and val > 0 %}
+                                                {{ "%.4f"|format(val) }}
+                                            {% elif val % 1 == 0 and val >= 100 %}
+                                                {{ val|int }}
+                                            {% else %}
+                                                {{ "%.2f"|format(val) }}
+                                            {% endif %}
+                                        {% else %}
+                                            {{ val }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: Interactive Charts -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-white p-3 px-md-4 rounded-top-4 border-bottom">
+            <ul class="nav nav-tabs card-header-tabs" id="chartTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-semibold" id="tab-allocation-comparison" data-bs-toggle="tab" data-bs-target="#pane-allocation-comparison" type="button" role="tab" aria-controls="pane-allocation-comparison" aria-selected="true">
+                        <i class="fa-solid fa-chart-column me-1 text-primary"></i> Allocation Comparison
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-demand-vs-tpfa" data-bs-toggle="tab" data-bs-target="#pane-demand-vs-tpfa" type="button" role="tab" aria-controls="pane-demand-vs-tpfa" aria-selected="false">
+                        <i class="fa-solid fa-code-compare me-1 text-secondary"></i> Demand vs TPFA
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-satisfaction" data-bs-toggle="tab" data-bs-target="#pane-satisfaction" type="button" role="tab" aria-controls="pane-satisfaction" aria-selected="false">
+                        <i class="fa-solid fa-gauge-high me-1 text-success"></i> Satisfaction Rates
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-shortage" data-bs-toggle="tab" data-bs-target="#pane-shortage" type="button" role="tab" aria-controls="pane-shortage" aria-selected="false">
+                        <i class="fa-solid fa-chart-area me-1 text-danger"></i> Shortage Distribution
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-semibold" id="tab-metrics" data-bs-toggle="tab" data-bs-target="#pane-metrics" type="button" role="tab" aria-controls="pane-metrics" aria-selected="false">
+                        <i class="fa-solid fa-trophy me-1 text-warning"></i> Metrics Overview
+                    </button>
+                </li>
+            </ul>
+        </div>
+        <div class="card-body p-3 p-md-4">
+            <div class="tab-content" id="chartTabContent">
+                <!-- Tab 1 -->
+                <div class="tab-pane fade show active" id="pane-allocation-comparison" role="tabpanel" aria-labelledby="tab-allocation-comparison">
+                    <div id="chart-allocation-comparison" class="chart-container w-100" style="min-height: 480px;"></div>
+                </div>
+                <!-- Tab 2 -->
+                <div class="tab-pane fade" id="pane-demand-vs-tpfa" role="tabpanel" aria-labelledby="tab-demand-vs-tpfa">
+                    <div id="chart-demand-vs-tpfa" class="chart-container w-100" style="min-height: 480px;"></div>
+                </div>
+                <!-- Tab 3 -->
+                <div class="tab-pane fade" id="pane-satisfaction" role="tabpanel" aria-labelledby="tab-satisfaction">
+                    <div id="chart-satisfaction" class="chart-container w-100" style="min-height: 480px;"></div>
+                </div>
+                <!-- Tab 4 -->
+                <div class="tab-pane fade" id="pane-shortage" role="tabpanel" aria-labelledby="tab-shortage">
+                    <div id="chart-shortage" class="chart-container w-100" style="min-height: 480px;"></div>
+                </div>
+                <!-- Tab 5 -->
+                <div class="tab-pane fade" id="pane-metrics" role="tabpanel" aria-labelledby="tab-metrics">
+                    <div id="chart-metrics" class="chart-container w-100" style="min-height: 480px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 4: Area-wise Detailed Allocation Table -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-dark text-white p-3 px-md-4 rounded-top-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="fa-solid fa-list-check me-2 text-info fs-5"></i>
+                <h5 class="mb-0 fw-bold">Area-wise Allocation Details</h5>
+            </div>
+            <span class="badge bg-secondary rounded-pill">{{ allocation_table|length }} Areas</span>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-hover table-striped align-middle mb-0 text-center">
+                    <thead class="table-dark sticky-top">
+                        <tr>
+                            <th scope="col" style="width: 50px;">#</th>
+                            <th scope="col" class="text-start">Area Name</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Demand (MW)</th>
+                            <th scope="col">Min Req (MW)</th>
+                            <th scope="col">Critical Facilities</th>
+                            {% for algo in algorithm_names %}
+                            <th scope="col" class="{% if 'TPFA' in algo %}text-warning fw-bold{% endif %}">{{ algo }}</th>
+                            {% endfor %}
+                            <th scope="col">TPFA Satisfaction %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in allocation_table %}
+                        <tr>
+                            <td class="text-muted small">{{ loop.index }}</td>
+                            <td class="text-start fw-semibold">{{ row.get('area_name', row.get('name', 'Area ' ~ loop.index)) }}</td>
+                            <td>
+                                {% set atype = row.get('area_type', row.get('type', 'residential'))|lower %}
+                                {% if atype == 'residential' %}
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-2 py-1">Residential</span>
+                                {% elif atype == 'industrial' %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1">Industrial</span>
+                                {% elif atype == 'commercial' %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1">Commercial</span>
+                                {% else %}
+                                    <span class="badge bg-secondary px-2 py-1">{{ atype|capitalize }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "%.2f"|format(row.get('current_demand', row.get('demand', 0))) }}</td>
+                            <td>{{ "%.2f"|format(row.get('min_required', row.get('min_req', 0))) }}</td>
+                            <td>
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fa-solid fa-hospital me-1 text-danger"></i>{{ row.get('critical_facilities', row.get('facilities', 0)) }}
+                                </span>
+                            </td>
+                            {% for algo in algorithm_names %}
+                            <td class="{% if 'TPFA' in algo %}fw-bold text-primary{% endif %}">
+                                {{ "%.2f"|format(row.get(algo, 0)) }}
+                            </td>
+                            {% endfor %}
+                            <td>
+                                {% set sat = row.get('tpfa_satisfaction_pct', row.get('satisfaction_pct', 0)) %}
+                                {% if sat >= 80 %}
+                                    <span class="badge bg-success px-2 py-1">{{ "%.1f"|format(sat) }}%</span>
+                                {% elif sat >= 50 %}
+                                    <span class="badge bg-warning text-dark px-2 py-1">{{ "%.1f"|format(sat) }}%</span>
+                                {% else %}
+                                    <span class="badge bg-danger px-2 py-1">{{ "%.1f"|format(sat) }}%</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot class="table-light fw-bold border-top border-2">
+                        <tr class="align-middle">
+                            <td colspan="3" class="text-end pe-3">Column Totals:</td>
+                            <td>
+                                {% if summary.total_demand is defined %}
+                                    {{ "%.2f"|format(summary.total_demand) }}
+                                {% else %}
+                                    {{ "%.2f"|format(allocation_table|map(attribute='current_demand')|sum) }}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% set min_sum = namespace(total=0) %}
+                                {% for row in allocation_table %}
+                                    {% set min_sum.total = min_sum.total + (row.get('min_required', row.get('min_req', 0)) or 0) %}
+                                {% endfor %}
+                                {{ "%.2f"|format(min_sum.total) }}
+                            </td>
+                            <td>-</td>
+                            {% for algo in algorithm_names %}
+                            <td>
+                                {% set algo_sum = namespace(total=0) %}
+                                {% for row in allocation_table %}
+                                    {% set algo_sum.total = algo_sum.total + (row.get(algo, 0) or 0) %}
+                                {% endfor %}
+                                {{ "%.2f"|format(algo_sum.total) }}
+                            </td>
+                            {% endfor %}
+                            <td>-</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 5: City Map (conditional) -->
+    {% if has_coordinates and map_html %}
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-header bg-dark text-white p-3 px-md-4 rounded-top-4 d-flex align-items-center">
+            <i class="fa-solid fa-map-location-dot me-2 text-info fs-5"></i>
+            <h5 class="mb-0 fw-bold">City Electricity Allocation Map (TPFA)</h5>
+        </div>
+        <div class="card-body p-0 rounded-bottom-4 overflow-hidden" style="min-height: 450px;">
+            <div class="ratio ratio-21x9 w-100" style="min-height: 450px;">
+                {{ map_html|safe }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- SECTION 6: Actions -->
+    <div class="card shadow-sm border-0 rounded-4 mb-5 bg-light">
+        <div class="card-body p-3 p-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h6 class="fw-bold mb-1"><i class="fa-solid fa-bolt text-warning me-2"></i>Actions &amp; Export Options</h6>
+                <p class="text-muted small mb-0">Generate offline executive report, send results to print, or rerun analysis with customized parameters.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/download-report" class="btn btn-outline-primary shadow-sm fw-semibold">
+                    <i class="fa-solid fa-download me-2"></i> Download Report
+                </a>
+                <button onclick="window.print()" class="btn btn-outline-secondary shadow-sm fw-semibold">
+                    <i class="fa-solid fa-print me-2"></i> Print Results
+                </button>
+                <a href="/" class="btn btn-outline-success shadow-sm fw-semibold">
+                    <i class="fa-solid fa-redo me-2"></i> New Analysis
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
